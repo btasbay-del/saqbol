@@ -4,6 +4,7 @@
 * `./scripts/smoke-test.sh` shows `mode: hybrid`; NAT instance is running.
 * Open tabs: the app · CloudWatch dashboard · the repo (`terraform/main.tf`, `docs/architecture.md`) · a terminal.
 * Make one check to warm up the Lambda (avoid a cold start on stage).
+* `./scripts/seed-demo-phone.sh` once, so the demo number «С жалобами +7 747…» has reports in the cloud too.
 * Run `GEMINI_API_KEY=… make eval` once and put the table on a slide.
 * Fallback without internet: `make run` (local UI + demo model).
 
@@ -13,7 +14,7 @@
 | 1:00–4:00 | **Live demo** | 1) Example «Служба безопасности банка» → red **Мошенничество**, category, explanation, advice, triggered rules. 2) Kazakh example «Апа, бұл мен…» → explanation in Kazakh; point at *masked text*: the phone number became `[PHONE]` before reaching the AI. 3) Real bank code «Никому не сообщайте» → green **safe**. 4) Check example 1 again → *"from cache, no AI request"*. 5) Under the Kazakh result: *"В сообщении есть номер"* → **Проверить номер** → the phone tab opens with that number. 6) Phone tab: example «С жалобами +7 747…» → red **Мошенник, 4 жалобы**; «Россия +7 916…» → **Осторожно**: a Russian number cannot be a Kazakh bank; click **Пожаловаться** once more → "Вы уже жаловались" (one report per person). 7) Statistics tab: phone checks and reports. |
 | 4:00–6:30 | **Architecture** | Diagram from `docs/architecture.md`: CloudFront → S3 + API Gateway → Lambda in private subnets → NAT → Gemini; DynamoDB via gateway endpoint; key in SSM. Then `terraform/main.tf`: modules, one IAM policy with 3 actions, dev/prod tfvars, remote state. |
 | 6:30–8:00 | **How detection works** | Rules (instant, free, explainable) + Gemini (understands meaning) → 0.7·AI + 0.3·rules. Fallback when the quota is out. Guard rail against prompt injection. Show the `make eval` table: rules only vs hybrid, per language. |
-| 8:00–9:30 | **Operations & cost** | Dashboard, alarms (AI fallback, NAT health, errors), budget. Cost: ≈ $7/month (NAT instance) from Free-plan credits, $0 with `nat_mode = none`; NAT Gateway would be $32. |
+| 8:00–9:30 | **Operations & cost** | Dashboard, alarms (AI fallback, NAT health, errors), budget. Cost: ≈ $12/month (t3.micro NAT instance) from Free-plan credits, $0 with `nat_mode = none`; NAT Gateway would be $32. |
 | 9:30–10:00 | **Close** | "A free-tier, fully Terraformed AI service that protects people from SMS fraud in Kazakh, Russian and English." Next: real anonymised SMS for evaluation, CI/CD. |
 
 ## Q&A preparation
@@ -37,7 +38,7 @@ only in Lambda memory during the request. Checks expire after 30 days.
 **Why is the Lambda in a VPC, and why a NAT instance?**
 Network isolation: no inbound access, outbound HTTPS only; DynamoDB through a
 private gateway endpoint. Gemini is on the internet, so it needs NAT. A NAT
-Gateway costs ≈ $32/month; a t4g.nano NAT instance ≈ $7 (IMDSv2, encrypted disk,
+Gateway costs ≈ $32/month; a t3.micro NAT instance ≈ $12 (IMDSv2, encrypted disk,
 health alarm with auto-recovery). For production: `nat_mode = "gateway"`.
 
 **How do you stay inside the Gemini free tier?**

@@ -2,7 +2,7 @@
 #
 # Cost decision: a managed NAT Gateway costs ~$32/month + data — far outside
 # the free tier. nat_mode = "instance" runs a tiny NAT instance instead
-# (t4g.nano ≈ $3/month on credits; t3.micro is 750 h/month free on legacy
+# (t3.micro ≈ $12/month on credits incl. IPv4; 750 h/month free on legacy
 # 12-month free-tier accounts). nat_mode = "gateway" is the production
 # option; "none" keeps Lambda outside the VPC (cheapest, least isolated).
 #

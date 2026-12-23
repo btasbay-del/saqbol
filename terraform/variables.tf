@@ -95,9 +95,9 @@ variable "nat_mode" {
 }
 
 variable "nat_instance_type" {
-  description = "t4g.nano (~$3/month on Free-plan credits) or t3.micro (free on legacy 12-month tier)"
+  description = "t3.micro (free-tier eligible; ~$12/month incl. IPv4 on Free-plan credits, free on legacy tier)"
   type        = string
-  default     = "t4g.nano"
+  default     = "t3.micro"
 }
 
 variable "enable_flow_logs" {

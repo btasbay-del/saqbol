@@ -24,7 +24,7 @@ plain-language explanation and advice — in Kazakh, Russian or English.
   the police) and how many people reported it. One report per person per number;
   numbers and reporter IPs are stored only as HMAC-SHA256 hashes.
 * **Always answers:** if the AI quota is spent or Gemini is slow, the rules still give a verdict.
-* **AWS, 100 % Terraform, free tier** (+ ≈ $7/month NAT instance on Free-plan credits, or $0 with `nat_mode = "none"`).
+* **AWS, 100 % Terraform, free tier** (+ ≈ $12/month NAT instance on Free-plan credits, or $0 with `nat_mode = "none"`).
 
 ```
 Browser ─► CloudFront ─┬─ /*     → S3 (static UI)
@@ -81,7 +81,7 @@ CloudWatch (logs, metrics, dashboard, alarms) → SNS e-mail · AWS Budgets
 │   └── lang/, metrics/
 ├── web/                index.html, app.js, styles.css
 ├── data/testset.jsonl  48 labeled messages (KK/RU/EN, fraud/legit)
-├── scripts/            deploy.sh, set-secrets.sh, telegram-webhook.sh, smoke-test.sh, build_testset.py
+├── scripts/            deploy.sh, set-secrets.sh, seed-demo-phone.sh, telegram-webhook.sh, smoke-test.sh, build_testset.py
 └── docs/
 ```
 

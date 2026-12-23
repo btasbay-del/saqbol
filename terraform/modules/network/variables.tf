@@ -20,9 +20,9 @@ variable "nat_mode" {
 }
 
 variable "nat_instance_type" {
-  description = "t4g.nano (cheapest, Graviton) or t3.micro (750 h free on legacy free-tier accounts)"
+  description = "t3.micro (free-tier eligible) or t4g.micro (Graviton, arm64)"
   type        = string
-  default     = "t4g.nano"
+  default     = "t3.micro"
 }
 
 variable "enable_flow_logs" {

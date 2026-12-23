@@ -15,7 +15,9 @@ type fakeDB struct {
 	counters map[string]int
 }
 
-func pk(k map[string]types.AttributeValue) string { return k["pk"].(*types.AttributeValueMemberS).Value }
+func pk(k map[string]types.AttributeValue) string {
+	return k["pk"].(*types.AttributeValueMemberS).Value
+}
 
 func (f *fakeDB) GetItem(_ context.Context, in *dynamodb.GetItemInput, _ ...func(*dynamodb.Options)) (*dynamodb.GetItemOutput, error) {
 	c, ok := f.counters[pk(in.Key)]

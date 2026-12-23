@@ -26,14 +26,14 @@ Prices are list prices and change — re-check with the [AWS Pricing Calculator]
 | SNS e-mail, SSM standard parameter, KMS AWS-managed key, Budgets | — | free | **$0** |
 | API Gateway HTTP API | ~10 000 requests | — (Free plan) | ≈ $0.01 |
 | S3 (website) | < 1 MB | — (Free plan) | < $0.01 |
-| **NAT instance t4g.nano** | 730 h + 8 GB disk + 1 public IPv4 | — (Free plan) | **≈ $7** |
+| **NAT instance t3.micro** | 730 h + 8 GB disk + 1 public IPv4 | — (Free plan) | **≈ $12** |
 | Gemini API | ≤ 400 calls/day | free tier | **$0** |
-| **Total** | | | **≈ $7/month, paid from Free-plan credits** |
+| **Total** | | | **≈ $12/month, paid from Free-plan credits** |
 
 * AWS accounts created after 15 July 2025 are on the credit-based **Free plan**
   (credits instead of 12-month allowances). Creating an AWS Budget — which this
   project does — is one of the steps that earns extra credits.
-* On an older (legacy free-tier) account use `nat_instance_type = "t3.micro"`
+* `t3.micro` is used: the Free plan allows only free-tier-eligible types and `t4g.micro` had no capacity in eu-north-1a. On a legacy free-tier account
   (750 h/month free) → total ≈ $0.
 * **$0 mode:** `nat_mode = "none"` runs the Lambda outside the VPC, or stop the NAT
   between demos: `aws ec2 stop-instances --instance-ids $(terraform -chdir=terraform output -raw nat_instance_id)`.
@@ -42,7 +42,7 @@ Prices are list prices and change — re-check with the [AWS Pricing Calculator]
 
 | Optimization | Effect |
 |---|---|
-| NAT instance (t4g.nano) instead of NAT Gateway | ≈ $32 → ≈ $7/month (or $0 with `none`) |
+| NAT instance (t3.micro) instead of NAT Gateway | ≈ $32 → ≈ $12/month (or $0 with `none`) |
 | DynamoDB gateway endpoint | database traffic never goes through NAT |
 | Cache of identical messages (7 days) | repeated scams cost 0 Gemini calls |
 | Rules-only fallback + daily budget | free tier can never be exceeded |

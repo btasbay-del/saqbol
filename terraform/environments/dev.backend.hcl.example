@@ -1,0 +1,6 @@
+# Copy to dev.backend.hcl and put the bucket printed by terraform/bootstrap.
+bucket       = "saqbol-tfstate-REPLACE_ME"
+key          = "saqbol/dev/terraform.tfstate"
+region       = "eu-north-1"
+encrypt      = true
+use_lockfile = true

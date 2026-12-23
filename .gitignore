@@ -1,0 +1,10 @@
+build/
+results/
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl.bak
+terraform/environments/*.backend.hcl
+web/config.js
+.env
+*.zip

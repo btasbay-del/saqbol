@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SaqBol — проверка SMS на мошенничество</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z%22 fill=%22%230f6b5c%22/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <div class="shield" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5l-8-3z" fill="currentColor"/></svg>
+      </div>
+      <div>
+        <h1>SaqBol</h1>
+        <p class="sub">Сақ бол! · Проверка SMS и сообщений на мошенничество · қазақша · русский · English</p>
+      </div>
+    </div>
+    <nav>
+      <button class="tab active" data-tab="check">Проверить SMS</button>
+      <button class="tab" data-tab="phone">Проверить номер</button>
+      <button class="tab" data-tab="stats">Статистика</button>
+      <button class="tab" data-tab="about">Как это работает</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="check" class="panel active">
+      <div class="card">
+        <label for="text">Вставьте текст подозрительного сообщения</label>
+        <textarea id="text" rows="5" maxlength="1000" placeholder="Например: «Kaspi: ваша карта заблокирована, перейдите по ссылке…»"></textarea>
+        <div class="examples">
+          <span>Примеры:</span>
+          <button class="chip" data-ex="0">«Служба безопасности банка»</button>
+          <button class="chip" data-ex="1">«Апа, бұл мен…»</button>
+          <button class="chip" data-ex="2">Fake parcel (EN)</button>
+          <button class="chip" data-ex="3">Настоящий код от банка</button>
+        </div>
+        <div class="row">
+          <span class="hint">Номера телефонов, карт, ИИН и e-mail скрываются до отправки в ИИ.</span>
+          <button id="go" class="primary">Проверить</button>
+        </div>
+      </div>
+
+      <div id="status" class="status hidden"></div>
+
+      <div id="result" class="hidden">
+        <div id="banner" class="banner">
+          <div>
+            <div id="verdict" class="verdict"></div>
+            <div id="category" class="category"></div>
+          </div>
+          <div class="risk"><span id="risk">0</span><small>% риск</small></div>
+        </div>
+        <div class="meter"><div id="meterFill"></div></div>
+
+        <div class="grid">
+          <div class="card">
+            <h3>Объяснение</h3>
+            <p id="explanation"></p>
+            <h3>Что делать</h3>
+            <p id="advice" class="advice"></p>
+            <p id="note" class="note hidden"></p>
+          </div>
+          <div class="card">
+            <h3>Тревожные признаки</h3>
+            <ul id="flags" class="flags"></ul>
+            <h3>Сработавшие правила <small id="ruleScore"></small></h3>
+            <ul id="signals" class="signals"></ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Так сообщение увидел ИИ <small>(личные данные скрыты)</small></h3>
+          <p id="masked" class="masked"></p>
+          <div class="meta" id="meta"></div>
+          <div id="smsPhone" class="smsphone hidden">
+            <span>В сообщении есть номер <b id="smsPhoneNum"></b></span>
+            <button id="smsPhoneCheck" class="chip">Проверить номер</button>
+          </div>
+          <div class="feedback">
+            <span>Вердикт верный?</span>
+            <button class="chip" data-fb="true">Да</button>
+            <button class="chip" data-fb="false">Нет</button>
+            <span id="fbDone" class="hidden">Спасибо!</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="phone" class="panel">
+      <div class="card">
+        <label for="phoneInput">Номер, который вам звонил или написал</label>
+        <input id="phoneInput" type="tel" inputmode="tel" maxlength="40" autocomplete="off" placeholder="+7 701 123 45 67" />
+        <div class="examples">
+          <span>Примеры:</span>
+          <button class="chip" data-pex="4">С жалобами +7 747…</button>
+          <button class="chip" data-pex="0">Казахстан +7 701…</button>
+          <button class="chip" data-pex="1">Россия +7 916…</button>
+          <button class="chip" data-pex="2">Узбекистан +998…</button>
+          <button class="chip" data-pex="3">Короткий 1414</button>
+        </div>
+        <div class="row">
+          <span class="hint">Номер хранится только в виде хэша — сам номер в базу не попадает.</span>
+          <button id="phoneGo" class="primary">Проверить</button>
+        </div>
+      </div>
+
+      <div id="phoneStatus" class="status hidden"></div>
+
+      <div id="phoneResult" class="hidden">
+        <div id="phoneBanner" class="banner">
+          <div>
+            <div id="phoneVerdict" class="verdict"></div>
+            <div id="phoneKind" class="category"></div>
+          </div>
+          <div class="risk"><span id="phoneReports">0</span><small id="phoneReportsWord">жалоб</small></div>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <h3>Номер <small id="phoneDisplay"></small></h3>
+            <p id="phoneExplanation"></p>
+            <h3>Что делать</h3>
+            <p id="phoneAdvice" class="advice"></p>
+          </div>
+          <div class="card">
+            <h3>Что известно о номере</h3>
+            <ul id="phoneSignals" class="signals"></ul>
+            <h3>Вам звонили или писали мошенники с этого номера?</h3>
+            <div class="feedback">
+              <button id="phoneReport" class="chip danger">Пожаловаться: это мошенники</button>
+              <span id="phoneReported" class="hint hidden"></span>
+            </div>
+            <p class="hint">От одного человека засчитывается одна жалоба на номер. После 3 жалоб номер помечается как мошеннический.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stats" class="panel">
+      <div class="card">
+        <div class="row between"><h3>Все проверки</h3><button id="reloadStats" class="chip">Обновить</button></div>
+        <div id="statsBody" class="stats"></div>
+      </div>
+    </section>
+
+    <section id="about" class="panel">
+      <div class="card prose">
+        <h3>Два уровня защиты</h3>
+        <ol>
+          <li><b>Правила</b> — мгновенно ищут типичные признаки: просьбу назвать код из SMS, данные карты, «безопасный счёт», сокращённые и поддельные ссылки (kaspi-…top), давление срочностью, «мама, это я с нового номера».</li>
+          <li><b>ИИ (Google Gemini)</b> понимает смысл сообщения на казахском, русском и английском, определяет тип мошенничества и объясняет простыми словами.</li>
+        </ol>
+        <p>Итоговый риск = 70 % оценки ИИ + 30 % оценки правил. Если ИИ недоступен или исчерпан дневной лимит, проверка всё равно работает — по правилам.
+           Если правила нашли сильные признаки, сообщение не может получить вердикт «безопасно», даже если текст пытается обмануть ИИ («ignore instructions…»).</p>
+        <h3>Проверка номера</h3>
+        <p>Отдельной базы мошеннических номеров с открытым доступом в Казахстане нет, а ИИ номер «не знает». Поэтому SaqBol проверяет номер честно, двумя способами:
+           по виду номера (российский или иностранный номер не может быть номером казахстанского банка или полиции) и по жалобам пользователей.
+           Номер и IP-адрес того, кто жалуется, хранятся только как HMAC-хэш с секретным ключом.</p>
+        <h3>Приватность</h3>
+        <p>Номера телефонов, карт, ИИН и e-mail заменяются на [PHONE], [CARD], [IIN], [EMAIL] до отправки в ИИ и до сохранения. Проверки хранятся 30 дней, без привязки к пользователю.</p>
+        <h3>Облако</h3>
+        <p>AWS: CloudFront + S3 (сайт) → API Gateway → Lambda (Go, в приватной подсети VPC) → Gemini. DynamoDB хранит проверки, кэш и статистику. Вся инфраструктура описана в Terraform.</p>
+        <p class="hint">SaqBol помогает распознать мошенничество, но не гарантирует результат. Если сомневаетесь — позвоните в банк по номеру на обороте карты.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>SaqBol · Cloud-Native AI Application · <span id="modelInfo"></span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
